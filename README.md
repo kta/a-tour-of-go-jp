@@ -1,77 +1,77 @@
-# Go website
+# Go website (日本語翻訳プロジェクト)
 
 [![Go Reference](https://pkg.go.dev/badge/golang.org/x/website.svg)](https://pkg.go.dev/golang.org/x/website)
 
-This repo holds content and serving programs for the go.dev and golang.org web sites.
+**Note: これは golang.org/x/website の日本語化プロジェクトです。**
 
-Content is in \_content/ (go.dev) and tour/ (go.dev/tour).
-Server code is in cmd/ and internal/.
+このリポジトリは、go.dev および golang.org ウェブサイトのコンテンツと配信プログラムを保持しています。
 
-To run the combined go.dev+golang.org server to preview local content changes, use:
+コンテンツは \_content/ (go.dev) と tour/ (go.dev/tour) にあります。
+サーバーコードは cmd/ と internal/ にあります。
+
+ローカルでのコンテンツ変更をプレビューするために、go.dev+golang.org 統合サーバーを実行するには、以下を使用します:
 
     go run ./cmd/golangorg
 
-The supporting programs cmd/admingolangorg and cmd/googlegolangorg
-are the servers for admin.golang.org and google.golang.org.
-(They do not use the \_content/ directories.)
+サポートプログラムである cmd/admingolangorg と cmd/googlegolangorg は、
+admin.golang.org と google.golang.org のためのサーバーです。
+（これらは \_content/ ディレクトリを使用しません。）
 
-Each command directory has its own README.md explaining deployment.
+各コマンドディレクトリには、デプロイメントを説明する独自の README.md があります。
 
 ## JS/TS/CSS Formatting
 
-This repository uses [eslint](https://eslint.org/) to format JS and TS files,
-and [stylelint](https://stylelint.io/) to format CSS files.
+このリポジトリでは、JS および TS ファイルのフォーマットに [eslint](https://eslint.org/) を使用し、
+CSS ファイルのフォーマットに [stylelint](https://stylelint.io/) を使用しています。
 
-See also:
+以下も参照してください:
 
 - [CSS](https://go.dev/wiki/CSSStyleGuide)
 - [JavaScript](https://google.github.io/styleguide/jsguide.html)
 - [TypeScript](https://google.github.io/styleguide/tsguide.html)
 
-It is encouraged that all JS, TS, and CSS code be run through formatters before
-submitting a change. However, it is not a strict requirement enforced by CI.
+変更を送信する前に、すべての JS、TS、CSS コードをフォーマッターにかけることが推奨されます。
+ただし、これは CI によって強制される厳格な要件ではありません。
 
-### Installing npm Dependencies:
+### npm 依存関係のインストール:
 
-1. Install [docker](https://docs.docker.com/get-docker/)
-2. Create a .gitignore file at repo root
-3. Add .gitignore and node_modules to .gitignore
-4. Run `./npm install`
+1. [docker](https://docs.docker.com/get-docker/) をインストールします
+2. リポジトリのルートに .gitignore ファイルを作成します
+3. .gitignore と node_modules を .gitignore に追加します
+4. `./npm install` を実行します
 
-### Run ESlint
+### ESlint の実行
 
     ./npx eslint [options] [file] [dir]
 
-### Run Stylelint
+### Stylelint の実行
 
     ./npx stylelint [input] [options]
 
-## TypeScript Support
+## TypeScript サポート
 
-TypeScript files served from _content are transformed into JavaScript.
-Reference .ts files in html templates as module code.
+_content から配信される TypeScript ファイルは JavaScript に変換されます。
+html テンプレート内で .ts ファイルをモジュールコードとして参照してください。
 
   `<script type="module" src="/ts/filename.ts">`
 
-Write unit tests for TypeScript code using the [jest](https://jestjs.io/)
-testing framework.
+[jest](https://jestjs.io/) テストフレームワークを使用して、TypeScript コードのユニットテストを作成してください。
 
-### Run Jest
+### Jest の実行
 
     ./npx jest [TestPathPattern]
 
-## Deploying
+## デプロイ
 
-Each time a CL is reviewed and submitted, the code is deployed to App Engine.
-See [cmd/golangorg/README.md](cmd/golangorg/README.md#deploying-to-go_dev-and-golang_org) for details.
+CL がレビューされ送信されるたびに、コードは App Engine にデプロイされます。
+詳細は [cmd/golangorg/README.md](cmd/golangorg/README.md#deploying-to-go_dev-and-golang_org) を参照してください。
 
-## Report Issues / Send Patches
+## 問題の報告 / パッチの送信
 
-This repository uses Gerrit for code changes. To learn how to submit changes to
-this repository, see https://go.dev/doc/contribute.
+このリポジトリはコード変更に Gerrit を使用しています。
+このリポジトリへの変更を送信する方法については、https://go.dev/doc/contribute を参照してください。
 
-The git repository is https://go.googlesource.com/website.
+git リポジトリは https://go.googlesource.com/website です。
 
-The main issue tracker for the website repository is located at
-https://go.dev/issues. Prefix your issue with "x/website:" in the
-subject line, so it is easy to find.
+website リポジトリの主要な課題トラッカーは https://go.dev/issues にあります。
+件名に "x/website:" というプレフィックスを付けることで、見つけやすくなります。

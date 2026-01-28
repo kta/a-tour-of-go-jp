@@ -1,106 +1,109 @@
 Concurrency
-Go provides concurrency constructions as part of the core language. This lesson presents them and gives some examples on how they can be used.
+Goは、コア言語の一部として並行処理の構造を提供します。このレッスンでは、それらを紹介し、どのように使用できるかを示すいくつかの例を挙げます。
 
 The Go Authors
 https://golang.org
 
 * Goroutines
 
-A _goroutine_ is a lightweight thread managed by the Go runtime.
+_ゴルーチン (goroutine)_ は、Goランタイムによって管理される軽量なスレッドです。
 
 	go f(x, y, z)
 
-starts a new goroutine running
+は、新しいゴルーチンを開始し
 
 	f(x, y, z)
 
-The evaluation of `f`, `x`, `y`, and `z` happens in the current goroutine and the execution of `f` happens in the new goroutine.
+を実行します。
 
-Goroutines run in the same address space, so access to shared memory must be synchronized. The [[/pkg/sync/][`sync`]] package provides useful primitives, although you won't need them much in Go as there are other primitives. (See the next slide.)
+`f`, `x`, `y`, `z` の評価は現在のゴルーチンで行われ、`f` の実行は新しいゴルーチンで行われます。
+
+ゴルーチンは同じアドレス空間で実行されるため、共有メモリへのアクセスは同期される必要があります。
+[[/pkg/sync/][`sync`]] パッケージは便利なプリミティブを提供しますが、Goには他のプリミティブがあるため、それほど必要にならないでしょう。（次のスライドを参照してください。）
 
 .play concurrency/goroutines.go
 
 * Channels
 
-Channels are a typed conduit through which you can send and receive values with the channel operator, `<-`.
+チャネル (Channels) は、チャネルオペレータ `<-` を使用して値を送受信できる型付きの導管です。
 
-	ch <- v    // Send v to channel ch.
-	v := <-ch  // Receive from ch, and
-	           // assign value to v.
+	ch <- v    // v をチャネル ch に送信する
+	v := <-ch  // ch から受信し、
+	           // 値を v に代入する
 
-(The data flows in the direction of the arrow.)
+（データは矢印の方向に流れます。）
 
-Like maps and slices, channels must be created before use:
+マップやスライスと同様に、チャネルは使用する前に作成する必要があります:
 
 	ch := make(chan int)
 
-By default, sends and receives block until the other side is ready. This allows goroutines to synchronize without explicit locks or condition variables.
+デフォルトでは、送信と受信は、反対側が準備ができるまでブロックされます。これにより、明示的なロックや条件変数なしでゴルーチンが同期できるようになります。
 
-The example code sums the numbers in a slice, distributing the work between two goroutines.
-Once both goroutines have completed their computation, it calculates the final result.
+サンプルコードは、スライス内の数値を合計し、2つのゴルーチン間で作業を分散します。
+両方のゴルーチンが計算を完了すると、最終結果を計算します。
 
 .play concurrency/channels.go
 
 * Buffered Channels
 
-Channels can be _buffered_.  Provide the buffer length as the second argument to `make` to initialize a buffered channel:
+チャネルは _バッファリング (buffered)_ できます。バッファリングされたチャネルを初期化するには、`make` への2番目の引数としてバッファの長さを指定します:
 
 	ch := make(chan int, 100)
 
-Sends to a buffered channel block only when the buffer is full. Receives block when the buffer is empty.
+バッファリングされたチャネルへの送信は、バッファがいっぱいの場合にのみブロックされます。受信は、バッファが空の場合にブロックされます。
 
-Modify the example to overfill the buffer and see what happens.
+例を変更してバッファをオーバーフローさせ、何が起こるか見てください。
 
 .play concurrency/buffered-channels.go
 
 * Range and Close
 
-A sender can `close` a channel to indicate that no more values will be sent. Receivers can test whether a channel has been closed by assigning a second parameter to the receive expression: after
+送信側は、これ以上送信する値がないことを示すためにチャネルを `close` できます。受信側は、受信式の2番目のパラメータを割り当てることで、チャネルが閉じられているかどうかをテストできます:
 
 	v, ok := <-ch
 
-`ok` is `false` if there are no more values to receive and the channel is closed.
+受信する値がもうなく、チャネルが閉じている場合、`ok` は `false` になります。
 
-The loop `for`i`:=`range`c` receives values from the channel repeatedly until it is closed.
+ループ `for i := range c` は、チャネルが閉じられるまで、チャネルから値を繰り返し受信します。
 
-*Note:* Only the sender should close a channel, never the receiver. Sending on a closed channel will cause a panic.
+*注意:* 送信者だけがチャネルを閉じるべきであり、受信者が閉じてはいけません。閉じられたチャネルへの送信はパニックを引き起こします。
 
-*Another*note:* Channels aren't like files; you don't usually need to close them. Closing is only necessary when the receiver must be told there are no more values coming, such as to terminate a `range` loop.
+*もう一つの注意:* チャネルはファイルとは異なります。通常、ファイルを閉じる必要はありません。閉じる必要があるのは、`range` ループを終了させるなど、これ以上値が来ないことを受信者に伝える必要がある場合のみです。
 
 .play concurrency/range-and-close.go
 
 * Select
 
-The `select` statement lets a goroutine wait on multiple communication operations.
+`select` ステートメントは、ゴルーチンを複数の通信操作で待機させます。
 
-A `select` blocks until one of its cases can run, then it executes that case.  It chooses one at random if multiple are ready.
+`select` は、そのケースの1つが実行可能になるまでブロックし、実行可能になったケースを実行します。複数が準備できている場合は、ランダムに1つを選択します。
 
 .play concurrency/select.go
 
 * Default Selection
 
-The `default` case in a `select` is run if no other case is ready.
+`select` の `default` ケースは、他のどのケースも準備ができていない場合に実行されます。
 
-Use a `default` case to try a send or receive without blocking:
+ブロックせずに送受信を試みるには、`default` ケースを使用します:
 
 	select {
 	case i := <-c:
-		// use i
+		// i を使用する
 	default:
-		// receiving from c would block
+		// c からの受信はブロックされます
 	}
 
 .play concurrency/default-selection.go
 
 * Exercise: Equivalent Binary Trees
 
-There can be many different binary trees with the same sequence of values stored in it. For example, here are two binary trees storing the sequence 1, 1, 2, 3, 5, 8, 13.
+同じ値のシーケンスを格納する異なる二分木（binary trees）は多数存在し得ます。例えば、ここにシーケンス 1, 1, 2, 3, 5, 8, 13 を格納する2つの二分木があります。
 
 .image /tour/static/img/tree.png
 
-A function to check whether two binary trees store the same sequence is quite complex in most languages. We'll use Go's concurrency and channels to write a simple solution.
+2つの二分木が同じシーケンスを格納しているかどうかを確認する関数は、多くの言語では非常に複雑です。Goの並行処理とチャネルを使用して、シンプルな解決策を書きましょう。
 
-This example uses the `tree` package, which defines the type:
+この例では、`tree` パッケージを使用します。このパッケージは以下の型を定義しています:
 
 	type Tree struct {
 		Left  *Tree
@@ -109,100 +112,94 @@ This example uses the `tree` package, which defines the type:
 	}
 
 
-Continue description on [[javascript:click('.next-page')][next page]].
+説明は [[javascript:click('.next-page')][次のページ]] に続きます。
 
 * Exercise: Equivalent Binary Trees
 
-*1.* Implement the `Walk` function.
+*1.* `Walk` 関数を実装してください。
 
-*2.* Test the `Walk` function.
+*2.* `Walk` 関数をテストしてください。
 
-The function `tree.New(k)` constructs a randomly-structured (but always sorted) binary tree holding the values `k`, `2k`, `3k`, ..., `10k`.
+関数 `tree.New(k)` は、値 `k`, `2k`, `3k`, ..., `10k` を保持するランダムに構造化された（しかし常にソートされた）二分木を構築します。
 
-Create a new channel `ch` and kick off the walker:
+新しいチャネル `ch` を作成し、ウォーカー (walker) を開始します:
 
 	go Walk(tree.New(1), ch)
 
-Then read and print 10 values from the channel. It should be the numbers 1, 2, 3, ..., 10.
+その後、チャネルから10個の値を読み取って出力します。それは数字 1, 2, 3, ..., 10 であるはずです。
 
-*3.* Implement the `Same` function using `Walk` to determine whether `t1` and `t2` store the same values.
+*3.* `Walk` を使用して、`t1` と `t2` が同じ値を格納しているかどうかを判断する `Same` 関数を実装してください。
 
-*4.* Test the `Same` function.
+*4.* `Same` 関数をテストしてください。
 
-`Same(tree.New(1),`tree.New(1))` should return true, and `Same(tree.New(1),`tree.New(2))` should return false.
+`Same(tree.New(1), tree.New(1))` は true を返し、`Same(tree.New(1), tree.New(2))` は false を返すはずです。
 
-The documentation for `Tree` can be found [[https://godoc.org/golang.org/x/tour/tree#Tree][here]].
+`Tree` のドキュメントは [[https://godoc.org/golang.org/x/tour/tree#Tree][こちら]] にあります。
 
 .play concurrency/exercise-equivalent-binary-trees.go
 
 * sync.Mutex
 
-We've seen how channels are great for communication among goroutines.
+ゴルーチン間の通信にチャネルがいかに優れているかを見てきました。
 
-But what if we don't need communication? What if we just want to make sure only
-one goroutine can access a variable at a time to avoid conflicts?
+しかし、通信が必要ない場合はどうすればよいでしょうか？ 競合を避けるために、一度に1つのゴルーチンだけが変数にアクセスできるようにしたい場合はどうすればよいでしょうか？
 
-This concept is called _mutual_exclusion_, and the conventional name for the data structure that provides it is _mutex_.
+この概念は _相互排他 (mutual exclusion)_ と呼ばれ、それを提供するデータ構造の慣習的な名前は _mutex_ です。
 
-Go's standard library provides mutual exclusion with
-[[/pkg/sync/#Mutex][`sync.Mutex`]] and its two methods:
+Goの標準ライブラリは、[[/pkg/sync/#Mutex][`sync.Mutex`]] とその2つのメソッドで相互排他を提供します:
 
 - `Lock`
 - `Unlock`
 
-We can define a block of code to be executed in mutual exclusion by surrounding it
-with a call to `Lock` and `Unlock` as shown on the `Inc` method.
+`Inc` メソッドのように、コードブロックを `Lock` と `Unlock` の呼び出しで囲むことで、相互排他で実行されるように定義できます。
 
-We can also use `defer` to ensure the mutex will be unlocked as in the `Value` method.
+`Value` メソッドのように、`defer` を使用してミューテックスが確実にアンロックされるようにすることもできます。
 
 .play concurrency/mutex-counter.go
 
 * Exercise: Web Crawler
 
-In this exercise you'll use Go's concurrency features to parallelize a web crawler.
+この演習では、Goの並行処理機能を使用して、Webクローラーを並列化します。
 
-Modify the `Crawl` function to fetch URLs in parallel without fetching the same URL twice.
+同じURLを2回フェッチすることなく、URLを並列にフェッチするように `Crawl` 関数を変更してください。
 
-_Hint_: you can keep a cache of the URLs that have been fetched on a map, but maps alone are not
-safe for concurrent use!
+_ヒント_: フェッチされたURLのキャッシュをマップに保持できますが、マップだけでは並行使用に対して安全ではありません！
 
 .play concurrency/exercise-web-crawler.go
 
 * Where to Go from here...
 
-#appengine: You can get started by
-#appengine: [[/doc/install/][installing Go]].
+#appengine: [[/doc/install/][Goをインストール]] することから始めることができます。
 
-#appengine: Once you have Go installed, the
-The
-[[/doc/][Go Documentation]] is a great place to
-#appengine: continue.
-start.
-It contains references, tutorials, videos, and more.
+#appengine: Goをインストールしたら、
+[[/doc/][Go Documentation]] は
+#appengine: 続けるのに
+始めるのに
+最適な場所です。
+リファレンス、チュートリアル、ビデオなどが含まれています。
 
-To learn how to organize and work with Go code, read [[/doc/code][How to Write Go Code]].
+Goコードの整理方法と作業方法を学ぶには、[[/doc/code][How to Write Go Code]] を読んでください。
 
-If you need help with the standard library, see the [[/pkg/][package reference]]. For help with the language itself, you might be surprised to find the [[/ref/spec][Language Spec]] is quite readable.
+標準ライブラリの助けが必要な場合は、[[/pkg/][パッケージリファレンス]] を参照してください。言語自体の助けについては、[[/ref/spec][Language Spec]] が非常に読みやすいことに驚くかもしれません。
 
-To further explore Go's concurrency model, watch
+Goの並行処理モデルをさらに探求するには、
 [[https://www.youtube.com/watch?v=f6kdp27TYZs][Go Concurrency Patterns]]
-([[/talks/2012/concurrency.slide][slides]])
-and
+（[[/talks/2012/concurrency.slide][スライド]]）
+と
 [[https://www.youtube.com/watch?v=QDDwwePbDtw][Advanced Go Concurrency Patterns]]
-([[/talks/2013/advconc.slide][slides]])
-and read the
+（[[/talks/2013/advconc.slide][スライド]]）
+を見て、
 [[/doc/codewalk/sharemem/][Share Memory by Communicating]]
-codewalk.
+のコードウォークを読んでください。
 
-To get started writing web applications, watch
+Webアプリケーションの作成を始めるには、
 [[https://vimeo.com/53221558][A simple programming environment]]
-([[/talks/2012/simple.slide][slides]])
-and read the
-[[/doc/articles/wiki/][Writing Web Applications]] tutorial.
+（[[/talks/2012/simple.slide][スライド]]）
+を見て、
+[[/doc/articles/wiki/][Writing Web Applications]] チュートリアルを読んでください。
 
-The [[/doc/codewalk/functions/][First Class Functions in Go]] codewalk gives an interesting perspective on Go's function types.
+[[/doc/codewalk/functions/][First Class Functions in Go]] コードウォークは、Goの関数型に関する興味深い視点を提供します。
 
-The [[/blog/][Go Blog]] has a large archive of informative Go articles.
+[[/blog/][Go Blog]] には、有益なGo記事の大きなアーカイブがあります。
 
-Visit [[/][the Go home page]] for more.
-
+詳しくは [[/][Goのホームページ]] をご覧ください。

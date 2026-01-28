@@ -1,124 +1,125 @@
 Packages, variables, and functions.
-Learn the basic components of any Go program.
+Goプログラムの基本的な構成要素を学びます。
 
 The Go Authors
 https://golang.org
 
 * Packages
 
-Every Go program is made up of packages.
+すべてのGoプログラムはパッケージで構成されています。
 
-Programs start running in package `main`.
+プログラムは `main` パッケージから実行を開始します。
 
-This program is using the packages with import paths `"fmt"` and `"math/rand"`.
+このプログラムは、インポートパス `"fmt"` と `"math/rand"` のパッケージを使用しています。
 
-By convention, the package name is the same as the last element of the import path. For instance, the `"math/rand"` package comprises files that begin with the statement `package`rand`.
+慣例により、パッケージ名はインポートパスの最後の要素と同じになります。例えば、`"math/rand"` パッケージは `package rand` という文で始まるファイル群で構成されています。
 
 .play basics/packages.go
 
 * Imports
 
-This code groups the imports into a parenthesized, "factored" import statement.
+このコードでは、インポートを括弧で囲んだ「ファクタリングされた」インポートステートメントとしてグループ化しています。
 
-You can also write multiple import statements, like:
+複数のインポートステートメントを次のように書くこともできます:
 
 	import "fmt"
 	import "math"
 
-But it is good style to use the factored import statement.
+しかし、ファクタリングされたインポートステートメントを使用する方が良いスタイルです。
 
 .play basics/imports.go
 
 * Exported names
 
-In Go, a name is exported if it begins with a capital letter.
-For example, `Pizza` is an exported name, as is `Pi`, which is exported from
-the `math` package.
+Goでは、名前が大文字で始まる場合、その名前はエクスポート（公開）されています。
+例えば、`Pizza` はエクスポートされた名前であり、`math` パッケージからエクスポートされている `Pi` も同様です。
 
-`pizza` and `pi` do not start with a capital letter, so they are not exported.
+`pizza` や `pi` は大文字で始まっていないため、エクスポートされていません。
 
-When importing a package, you can refer only to its exported names.
-Any "unexported" names are not accessible from outside the package.
+パッケージをインポートすると、そのパッケージのエクスポートされた名前のみを参照できます。
+「エクスポートされていない（unexported）」名前は、パッケージの外からはアクセスできません。
 
-Run the code. Notice the error message.
+コードを実行してみましょう。エラーメッセージに注目してください。
 
-To fix the error, rename `math.pi` to `math.Pi` and try it again.
+エラーを修正するには、`math.pi` を `math.Pi` に変更して、もう一度試してください。
 
 .play basics/exported-names.go
 
 * Functions
 
-A function can take zero or more arguments.
+関数は0個以上の引数を取ることができます。
 
-In this example, `add` takes two parameters of type `int`.
+この例では、`add` は `int` 型の2つのパラメータを取ります。
 
-Notice that the type comes _after_ the variable name.
+型は変数名の _後ろ_ にあることに注目してください。
 
-(For more about why types look the way they do, see the [[/blog/gos-declaration-syntax][article on Go's declaration syntax]].)
+（型がこのように見える理由については、[[/blog/gos-declaration-syntax][Goの宣言構文に関する記事]]を参照してください。）
 
 .play basics/functions.go
 
 * Functions continued
 
-When two or more consecutive named function parameters share a type, you can omit the type from all but the last.
+2つ以上の連続した名前付き関数パラメータが同じ型を共有する場合、最後のパラメータ以外からは型を省略できます。
 
-In this example, we shortened
+この例では、
 
 	x int, y int
 
-to
+を
 
 	x, y int
+
+と短縮しています。
 
 .play basics/functions-continued.go
 
 * Multiple results
 
-A function can return any number of results.
+関数は任意の数の結果を返すことができます。
 
-The `swap` function returns two strings.
+`swap` 関数は2つの文字列を返します。
 
 .play basics/multiple-results.go
 
 * Named return values
 
-Go's return values may be named. If so, they are treated as variables defined at the top of the function.
+Goの戻り値には名前をつけることができます。その場合、それらは関数の先頭で定義された変数として扱われます。
 
-These names should be used to document the meaning of the return values.
+これらの名前は、戻り値の意味を文書化するために使用されるべきです。
 
-A `return` statement without arguments returns the named return values. This is known as a "naked" return.
+引数のない `return` ステートメントは、名前付き戻り値を返します。これは「naked」return（裸のreturn）として知られています。
 
-Naked return statements should be used only in short functions, as with the example shown here. They can harm readability in longer functions.
+Naked return ステートメントは、ここで示されているような短い関数でのみ使用すべきです。長い関数で使用すると、可読性を損なう可能性があります。
 
 .play basics/named-results.go
 
 * Variables
 
-The `var` statement declares a list of variables; as in function argument lists, the type is last.
+`var` ステートメントは変数のリストを宣言します。関数引数リストと同様に、型は最後に置かれます。
 
-A `var` statement can be at package or function level. We see both in this example.
+`var` ステートメントは、パッケージレベルまたは関数レベルに置くことができます。この例では両方が見られます。
 
 .play basics/variables.go
 
 * Variables with initializers
 
-A var declaration can include initializers, one per variable.
+var宣言には、変数ごとに1つの初期化子（initializer）を含めることができます。
 
-If an initializer is present, the type can be omitted; the variable will take the type of the initializer.
+初期化子が存在する場合、型は省略できます。変数は初期化子の型を取ります。
 
 .play basics/variables-with-initializers.go
 
 * Short variable declarations
 
-Inside a function, the `:=` short assignment statement can be used in place of a `var` declaration with implicit type.
+関数の内部では、`:=` の短い代入ステートメントを、暗黙的な型を持つ `var` 宣言の代わりに使用できます。
 
-Outside a function, every statement begins with a keyword (`var`, `func`, and so on) and so the `:=` construct is not available.
+関数の外部では、すべてのステートメントはキーワード（`var`、`func` など）で始まり、`:=` 構造は利用できません。
 
 .play basics/short-variable-declarations.go
 
 * Basic types
 
-Go's basic types are
+Goの基本型は以下の通りです:
 
 	bool
 
@@ -127,102 +128,99 @@ Go's basic types are
 	int  int8  int16  int32  int64
 	uint uint8 uint16 uint32 uint64 uintptr
 
-	byte // alias for uint8
+	byte // uint8 のエイリアス
 
-	rune // alias for int32
-	     // represents a Unicode code point
+	rune // int32 のエイリアス
+	     // Unicode コードポイントを表す
 
 	float32 float64
 
 	complex64 complex128
 
-The example shows variables of several types,
-and also that variable declarations may be "factored" into blocks,
-as with import statements.
+例では、いくつかの型の変数を示しており、
+また、インポートステートメントと同様に、変数宣言もブロックに「ファクタリング」できることを示しています。
 
-The `int`, `uint`, and `uintptr` types are usually 32 bits wide on 32-bit systems and 64 bits wide on 64-bit systems.
-When you need an integer value you should use `int` unless you have a specific reason to use a sized or unsigned integer type.
+`int`、`uint`、`uintptr` 型は、通常、32ビットシステムでは32ビット幅、64ビットシステムでは64ビット幅です。
+サイズ指定された整数型や符号なし整数型を使用する特定の理由がない限り、整数の値が必要な場合は `int` を使用すべきです。
 
 .play basics/basic-types.go
 
 * Zero values
 
-Variables declared without an explicit initial value are given their
-_zero_value_.
+明示的な初期値なしで宣言された変数は、その _ゼロ値 (zero value)_ が与えられます。
 
-The zero value is:
+ゼロ値は以下の通りです:
 
-- `0` for numeric types,
-- `false` for the boolean type, and
-- `""` (the empty string) for strings.
+- 数値型の場合は `0`、
+- 真偽値型の場合は `false`、
+- 文字列の場合は `""`（空文字列）。
 
 .play basics/zero.go
 
 * Type conversions
 
-The expression `T(v)` converts the value `v` to the type `T`.
+式 `T(v)` は、値 `v` を型 `T` に変換します。
 
-Some numeric conversions:
+いくつかの数値変換の例:
 
 	var i int = 42
 	var f float64 = float64(i)
 	var u uint = uint(f)
 
-Or, put more simply:
+あるいは、もっと単純に:
 
 	i := 42
 	f := float64(i)
 	u := uint(f)
 
-Unlike in C, in Go assignment between items of different type requires an
-explicit conversion.
-Try removing the `float64` or `uint` conversions in the example and see what happens.
+C言語とは異なり、Goでの異なる型の項目間の代入には、明示的な変換が必要です。
+例の中の `float64` や `uint` への変換を削除して、何が起こるか見てみましょう。
 
 .play basics/type-conversions.go
 
 * Type inference
 
-When declaring a variable without specifying an explicit type (either by using the `:=` syntax or `var`=` expression syntax), the variable's type is inferred from the value on the right hand side.
+明示的な型を指定せずに変数を宣言する場合（`:=` 構文または `var` = 式構文を使用）、変数の型は右側の値から推論されます。
 
-When the right hand side of the declaration is typed, the new variable is of that same type:
+宣言の右側が型付けされている場合、新しい変数はその同じ型になります:
 
 	var i int
-	j := i // j is an int
+	j := i // j は int
 
-But when the right hand side contains an untyped numeric constant, the new variable may be an `int`, `float64`, or `complex128` depending on the precision of the constant:
+しかし、右側が型付けされていない数値定数を含む場合、新しい変数は定数の精度に応じて `int`、`float64`、または `complex128` になる可能性があります:
 
 	i := 42           // int
 	f := 3.142        // float64
 	g := 0.867 + 0.5i // complex128
 
-Try changing the initial value of `v` in the example code and observe how its type is affected.
+サンプルコードの `v` の初期値を変更して、その型がどのように影響を受けるか観察してください。
 
 .play basics/type-inference.go
 
 * Constants
 
-Constants are declared like variables, but with the `const` keyword.
+定数は変数のように宣言されますが、`const` キーワードを使用します。
 
-Constants can be character, string, boolean, or numeric values.
+定数は、文字、文字列、真偽値、または数値の値にすることができます。
 
-Constants cannot be declared using the `:=` syntax.
+定数は `:=` 構文を使って宣言することはできません。
 
 .play basics/constants.go
 
 * Numeric Constants
 
-Numeric constants are high-precision _values_.
+数値定数は高精度の _値 (values)_ です。
 
-An untyped constant takes the type needed by its context.
+型のない定数は、そのコンテキストによって必要とされる型を取ります。
 
-Try printing `needInt(Big)` too.
+`needInt(Big)` も出力してみてください。
 
-(An `int` can store at maximum a 64-bit integer, and sometimes less.)
+（`int` は最大で64ビットの整数を格納できますが、それより少ない場合もあります。）
 
 .play basics/numeric-constants.go
 
 * Congratulations!
 
-You finished this lesson!
+このレッスンは終了です！
 
-You can go back to the list of [[/tour/list][modules]] to find what to learn next, or continue with the [[javascript:click('.next-page')][next lesson]].
+[[/tour/list][モジュール]] のリストに戻って次に学ぶことを探すか、[[javascript:click('.next-page')][次のレッスン]] に進んでください。

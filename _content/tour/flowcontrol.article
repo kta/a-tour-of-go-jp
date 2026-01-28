@@ -1,178 +1,158 @@
 Flow control statements: for, if, else, switch and defer
-Learn how to control the flow of your code with conditionals, loops, switches and defers.
+条件分岐、ループ、スイッチ、defer（遅延実行）を使ってコードのフローを制御する方法を学びます。
 
 The Go Authors
 https://golang.org
 
 * For
 
-Go has only one looping construct, the `for` loop.
+Goにはループ構造が1つしかありません。`for` ループです。
 
-The basic `for` loop has three components separated by semicolons:
+基本的な `for` ループは、セミコロンで区切られた3つのコンポーネントを持ちます:
 
-- the init statement: executed before the first iteration
-- the condition expression: evaluated before every iteration
-- the post statement: executed at the end of every iteration
+- 初期化ステートメント (init statement): 最初のイテレーション（繰り返し）の前に実行されます
+- 条件式 (condition expression): 毎回のイテレーションの前に評価されます
+- 事後ステートメント (post statement): 毎回のイテレーションの終わりに実行されます
 
-The init statement will often be a short variable declaration, and the
-variables declared there are visible only in the scope of the `for`
-statement.
+初期化ステートメントは、しばしば短い変数宣言であり、そこで宣言された変数は `for` ステートメントのスコープ内でのみ有効です。
 
-The loop will stop iterating once the boolean condition evaluates to `false`.
+ループは、条件式が `false` と評価されると反復を停止します。
 
-*Note:* Unlike other languages like C, Java, or JavaScript there are no parentheses
-surrounding the three components of the `for` statement and the braces `{`}` are
-always required.
+*注意:* C言語、Java、JavaScriptなどの他の言語とは異なり、`for` ステートメントの3つのコンポーネントを囲む括弧 `(` `)` はありませんが、中括弧 `{` `}` は常に必須です。
 
 .play flowcontrol/for.go
 
 * For continued
 
-The init and post statements are optional.
+初期化ステートメントと事後ステートメントは省略可能です。
 
 .play flowcontrol/for-continued.go
 
 * For is Go's "while"
 
-At that point you can drop the semicolons: C's `while` is spelled `for` in Go.
+その場合、セミコロンを省略できます。つまり、GoではC言語の `while` は `for` と書きます。
 
 .play flowcontrol/for-is-gos-while.go
 
 * Forever
 
-If you omit the loop condition it loops forever, so an infinite loop is compactly expressed.
+ループ条件を省略すると、無限ループになりますので、無限ループをコンパクトに表現できます。
 
 .play flowcontrol/forever.go
 
 * If
 
-Go's `if` statements are like its `for` loops; the expression need not be
-surrounded by parentheses `(`)` but the braces `{`}` are required.
+Goの `if` ステートメントは、`for` ループに似ています。式を括弧 `(` `)` で囲む必要はありませんが、中括弧 `{` `}` は必須です。
 
 .play flowcontrol/if.go
 
 * If with a short statement
 
-Like `for`, the `if` statement can start with a short statement to execute before the condition.
+`for` と同様に、`if` ステートメントは、条件の前に実行するための短いステートメントで始めることができます。
 
-Variables declared by the statement are only in scope until the end of the `if`.
+このステートメントで宣言された変数は、`if` の終わりまでのスコープ内でのみ有効です。
 
-(Try using `v` in the last `return` statement.)
+（最後の `return` ステートメントで `v` を使ってみてください。）
 
 .play flowcontrol/if-with-a-short-statement.go
 
 * If and else
 
-Variables declared inside an `if` short statement are also available inside any
-of the `else` blocks.
+`if` の短いステートメント内で宣言された変数は、`else` ブロック内でも使用可能です。
 
-(Both calls to `pow` return their results before the call to `fmt.Println`
-in `main` begins.)
+（`pow` への両方の呼び出しは、`main` 内の `fmt.Println` の呼び出しが始まる前に結果を返します。）
 
 .play flowcontrol/if-and-else.go
 
 * Exercise: Loops and Functions
 
-As a way to play with functions and loops, let's implement a square root function: given a number x, we want to find the number z for which z² is most nearly x.
+関数とループを試すために、平方根関数を実装してみましょう。数値 x が与えられたとき、z² が最も x に近くなるような数値 z を探します。
 
-Computers typically compute the square root of x using a loop.
-Starting with some guess z, we can adjust z based on how close z² is to x,
-producing a better guess:
+コンピュータは通常、ループを使って x の平方根を計算します。
+ある推測値 z から始めて、z² が x にどれだけ近いかに基づいて z を調整し、より良い推測値を生成します:
 
 	z -= (z*z - x) / (2*z)
 
-Repeating this adjustment makes the guess better and better
-until we reach an answer that is as close to the actual square root as can be.
+この調整を繰り返すことで、推測値はどんどん良くなり、最終的には実際の平方根に可能な限り近い答えに到達します。
 
-Implement this in the `func`Sqrt` provided.
-A decent starting guess for z is 1, no matter what the input.
-To begin with, repeat the calculation 10 times and print each z along the way.
-See how close you get to the answer for various values of x (1, 2, 3, ...)
-and how quickly the guess improves.
+提供されている `func Sqrt` にこれを実装してください。
+入力に関わらず、z の妥当な初期推測値は 1 です。
+まずは、計算を10回繰り返し、途中で各 z を出力してみましょう。
+様々な x の値（1, 2, 3, ...）に対して、答えにどれだけ近づくか、そして推測値がどれだけ早く改善されるかを見てください。
 
-Hint: To declare and initialize a floating point value,
-give it floating point syntax or use a conversion:
+ヒント: 浮動小数点値を宣言して初期化するには、浮動小数点構文を使用するか、変換を使用します:
 
 	z := 1.0
 	z := float64(1)
 
-Next, change the loop condition to stop once the value has stopped
-changing (or only changes by a very small amount).
-See if that's more or fewer than 10 iterations.
-Try other initial guesses for z, like x, or x/2.
-How close are your function's results to the [[/pkg/math/#Sqrt][math.Sqrt]] in the standard library?
+次に、値が変化しなくなった（またはごくわずかな量しか変化しなくなった）時点で停止するようにループ条件を変更してください。
+それが10回の反復よりも多いか少ないかを確認してください。
+z の他の初期推測値、例えば x や x/2 などを試してみてください。
+あなたの関数の結果は、標準ライブラリの [[/pkg/math/#Sqrt][math.Sqrt]] と比べてどれくらい近いでしょうか？
 
-(*Note:* If you are interested in the details of the algorithm, the z² − x above
-is how far away z² is from where it needs to be (x), and the division by 2z is the derivative
-of z², to scale how much we adjust z by how quickly z² is changing.
-This general approach is called [[https://en.wikipedia.org/wiki/Newton%27s_method][Newton's method]].
-It works well for many functions but especially well for square root.)
+（*注意:* アルゴリズムの詳細に興味がある場合、上記の z² − x は z² があるべき場所 (x) からどれだけ離れているかを示し、2z による除算は z² の導関数であり、z² の変化の速さに応じて z をどれだけ調整するかをスケーリングしています。
+この一般的なアプローチは [[https://ja.wikipedia.org/wiki/%E3%83%8B%E3%83%A5%E3%83%BC%E3%83%88%E3%83%B3%E6%B3%95][ニュートン法]] と呼ばれています。
+多くの関数でうまく機能しますが、特に平方根に適しています。）
 
 .play flowcontrol/exercise-loops-and-functions.go
 
 * Switch
 
-A `switch` statement is a shorter way to write a sequence of `if`-`else` statements.
-It runs the first case whose value is equal to the condition expression.
+`switch` ステートメントは、`if`-`else` ステートメントのシーケンスを書くためのより短い方法です。
+値が条件式と等しい最初のケースを実行します。
 
-Go's switch is like the one in C, C++, Java, JavaScript, and PHP,
-except that Go only runs the selected case, not all the cases that follow.
-In effect, the `break` statement that is needed at the end of each case in those
-languages is provided automatically in Go.
-Another important difference is that Go's switch cases need not
-be constants, and the values involved need not be integers.
+Goの switch は、C、C++、Java、JavaScript、PHP のものと似ていますが、Goは選択されたケースのみを実行し、それに続くすべてのケースを実行するわけではありません。
+実際、これらの言語で各ケースの終わりに必要な `break` ステートメントは、Goでは自動的に提供されます。
+もう一つの重要な違いは、Goの switch のケースは定数である必要はなく、関係する値も整数である必要はないということです。
 
 .play flowcontrol/switch.go
 
 * Switch evaluation order
 
-Switch cases evaluate cases from top to bottom, stopping when a case succeeds.
+Switch のケースは上から下へと評価され、ケースが成功した時点で停止します。
 
-(For example,
+（例えば、
 
 	switch i {
 	case 0:
 	case f():
 	}
 
-does not call `f` if `i==0`.)
+では、`i==0` の場合、`f` は呼び出されません。）
 
-#appengine: *Note:* Time in the Go playground always appears to start at
-#appengine: 2009-11-10 23:00:00 UTC, a value whose significance is left as an
-#appengine: exercise for the reader.
+#appengine: *Note:* Go playground では、時間は常に
+#appengine: 2009-11-10 23:00:00 UTC から始まるように見えます。この値の重要性は
+#appengine: 読者への課題として残されています。
 
 .play flowcontrol/switch-evaluation-order.go
 
 * Switch with no condition
 
-Switch without a condition is the same as `switch`true`.
+条件のない switch は、`switch true` と同じです。
 
-This construct can be a clean way to write long if-then-else chains.
+この構造は、長い if-then-else チェーンを書くためのきれいな方法になります。
 
 .play flowcontrol/switch-with-no-condition.go
 
 * Defer
 
-A defer statement defers the execution of a function until the surrounding
-function returns.
+defer ステートメントは、関数の実行を、周囲の関数がリターンするまで遅延（defer）させます。
 
-The deferred call's arguments are evaluated immediately, but the function call
-is not executed until the surrounding function returns.
+遅延された呼び出しの引数はすぐに評価されますが、関数呼び出しは周囲の関数がリターンするまで実行されません。
 
 .play flowcontrol/defer.go
 
 * Stacking defers
 
-Deferred function calls are pushed onto a stack. When a function returns, its
-deferred calls are executed in last-in-first-out order.
+遅延された関数呼び出しはスタックにプッシュされます。関数がリターンすると、その遅延された呼び出しは後入れ先出し (last-in-first-out) の順序で実行されます。
 
-To learn more about defer statements read this
-[[/blog/defer-panic-and-recover][blog post]].
+defer ステートメントの詳細については、この
+[[/blog/defer-panic-and-recover][blog post（ブログ記事）]] を読んでください。
 
 .play flowcontrol/defer-multi.go
 
 * Congratulations!
 
-You finished this lesson!
+このレッスンは終了です！
 
-You can go back to the list of [[/tour/list][modules]] to find what to learn next, or continue with the [[javascript:click('.next-page')][next lesson]].
+[[/tour/list][モジュール]] のリストに戻って次に学ぶことを探すか、[[javascript:click('.next-page')][次のレッスン]] に進んでください。

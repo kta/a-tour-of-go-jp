@@ -1,51 +1,49 @@
 Welcome!
-Learn how to use this tour: including how to navigate the different lessons and how to run code.
+このツアーの使い方: レッスンの移動方法やコードの実行方法について。
 
 The Go Authors
 https://golang.org
 
 * Hello, 世界
 
-Welcome to a tour of the [[/][Go programming language]].
+[[/][Goプログラミング言語]]のツアーへようこそ。
 
-The tour is divided into a list of modules that you can
-access by clicking on
-[[javascript:highlight(".logo")][A Tour of Go]] on the top left of the page.
+このツアーは、モジュールごとのリストに分かれており、
+左上の [[javascript:highlight(".logo")][A Tour of Go]] をクリックすることでアクセスできます。
 
-You can also view the table of contents at any time by clicking on the [[javascript:highlightAndClick(".nav")][menu]] on the top right of the page.
+また、右上の [[javascript:highlightAndClick(".nav")][menu]] をクリックすることで、いつでも目次を見ることができます。
 
-Throughout the tour you will find a series of slides and exercises for you
-to complete.
+このツアーには、一連のスライドと演習が用意されています。
 
-You can navigate through them using
+これらは以下の操作で移動できます:
 
-- [[javascript:highlight(".prev-page")]["previous"]] or `PageUp` to go to the previous page,
+- [[javascript:highlight(".prev-page")]["previous"]] または `PageUp` キーで前のページへ、
 
-- [[javascript:highlight(".next-page")]["next"]] or `PageDown` to go to the next page.
+- [[javascript:highlight(".next-page")]["next"]] または `PageDown` キーで次のページへ。
 
-The tour is interactive. Click the
-[[javascript:highlightAndClick("#run")][Run]] button now
-(or press `Shift` + `Enter`) to compile and run the program on
-#appengine: a remote server.
-your computer.
-The result is displayed below the code.
+このツアーは対話的です。今すぐ
+[[javascript:highlightAndClick("#run")][Run]] ボタンをクリック
+（または `Shift` + `Enter` キー）して、
+#appengine: リモートサーバー上でプログラムをコンパイルして実行してみましょう。
+あなたのコンピュータ上でプログラムをコンパイルして実行してみましょう。
+結果はコードの下に表示されます。
 
-These example programs demonstrate different aspects of Go. The programs in the tour are meant to be starting points for your own experimentation.
+これらのサンプルプログラムは、Goの様々な側面を示しています。ツアー内のプログラムは、あなた自身の実験の出発点となることを意図しています。
 
-Edit the program and run it again.
+プログラムを編集して、再度実行してみてください。
 
-When you click on [[javascript:highlightAndClick("#format")][Format]]
-(shortcut: `Ctrl` + `Enter`), the text in the editor is formatted using the
-[[/cmd/gofmt/][gofmt]] tool. You can switch syntax highlighting on and off
-by clicking on the [[javascript:highlightAndClick(".syntax-checkbox")][syntax]] button.
+[[javascript:highlightAndClick("#format")][Format]] をクリックする
+（ショートカット: `Ctrl` + `Enter`）と、エディタ内のテキストが
+[[/cmd/gofmt/][gofmt]] ツールを使って整形されます。シンタックスハイライトのオン/オフは
+[[javascript:highlightAndClick(".syntax-checkbox")][syntax]] ボタンをクリックすることで切り替えられます。
 
-When you're ready to move on, click the [[javascript:highlightAndClick(".next-page")][right arrow]] below or type the `PageDown` key.
+先に進む準備ができたら、下の [[javascript:highlightAndClick(".next-page")][右矢印]] をクリックするか、 `PageDown` キーを押してください。
 
 .play welcome/hello.go
 
 * Go local
 
-The tour is available in other languages:
+このツアーは他の言語でも利用可能です:
 
 - [[https://go-tour-br.appspot.com/][Brazilian Portuguese — Português do Brasil]]
 - [[https://go-tour-ca.appspot.com/][Catalan — Català]]
@@ -58,49 +56,48 @@ The tour is available in other languages:
 - [[https://go-tour-th.appspot.com/][Thai — ภาษาไทย]]
 - [[https://go-tour-ua-translation.lm.r.appspot.com/][Ukrainian — Українською]]
 
-Click the [[javascript:highlightAndClick(".next-page")]["next"]] button or type `PageDown` to continue.
+[[javascript:highlightAndClick(".next-page")]["next"]] ボタンをクリックするか、 `PageDown` キーを押して続けましょう。
 
 #appengine: * Go offline (optional)
 #appengine:
-#appengine: This tour is also available as a stand-alone program that you can use
-#appengine: without access to the internet. It builds and runs the code samples on
-#appengine: your own machine.
+#appengine: このツアーは、インターネットに接続せずに利用できるスタンドアロンプログラムとしても利用可能です。
+#appengine: コードサンプルはあなたのマシン上でビルドされ、実行されます。
 #appengine:
-#appengine: To run the tour locally, you'll need to first
-#appengine: [[/doc/install][install Go]] and then run:
+#appengine: ツアーをローカルで実行するには、まず
+#appengine: [[/doc/install][Goをインストール]] してから、以下を実行してください:
 #appengine:
 #appengine:   go install golang.org/x/website/tour@latest
 #appengine:
-#appengine: This will place a `tour` binary in your
-#appengine: [[/cmd/go/#hdr-GOPATH_and_Modules][GOPATH]]'s `bin` directory.
-#appengine: When you run the tour program, it will open a web browser displaying
-#appengine: your local version of the tour.
+#appengine: これにより、`tour` バイナリがあなたの
+#appengine: [[/cmd/go/#hdr-GOPATH_and_Modules][GOPATH]] の `bin` ディレクトリに配置されます。
+#appengine: tourプログラムを実行すると、Webブラウザが開き、
+#appengine: ローカル版のツアーが表示されます。
 #appengine:
-#appengine: Of course, you can continue to take the tour through this web site.
+#appengine: もちろん、このWebサイトを通じてツアーを続けることもできます。
 
 #appengine: * The Go Playground
 #appengine:
-#appengine: This tour is built atop the [[https://play.golang.org/][Go Playground]], a
-#appengine: web service that runs on [[/][golang.org]]'s servers.
+#appengine: このツアーは [[https://play.golang.org/][Go Playground]] の上に構築されています。
+#appengine: これは [[/][golang.org]] のサーバー上で動作するWebサービスです。
 #appengine:
-#appengine: The service receives a Go program, compiles, links, and runs the program inside
-#appengine: a sandbox, then returns the output.
+#appengine: このサービスはGoのプログラムを受け取り、サンドボックス内でコンパイル、リンク、実行し、
+#appengine: その出力を返します。
 #appengine:
-#appengine: There are limitations to the programs that can be run in the playground:
+#appengine: プレイグラウンドで実行できるプログラムには制限があります:
 #appengine:
-#appengine: - In the playground the time begins at 2009-11-10 23:00:00 UTC (determining the significance of this date is an exercise for the reader). This makes it easier to cache programs by giving them deterministic output.
+#appengine: - プレイグラウンドでは、時間は 2009-11-10 23:00:00 UTC から始まります（この日付の意味を調べるのは読者への課題です）。これにより、決定論的な出力を与えることでプログラムのキャッシュが容易になります。
 #appengine:
-#appengine: - There are also limits on execution time and on CPU and memory usage, and the program cannot access external network hosts.
+#appengine: - 実行時間、CPU、メモリ使用量にも制限があり、プログラムは外部ネットワークホストにアクセスできません。
 #appengine:
-#appengine: The playground uses the latest stable release of Go.
+#appengine: プレイグラウンドはGoの最新の安定版リリースを使用しています。
 #appengine:
-#appengine: Read "[[/blog/playground][Inside the Go Playground]]" to learn more.
+#appengine: 詳細は "[[/blog/playground][Inside the Go Playground]]" をお読みください。
 #appengine:
 #appengine: .play welcome/sandbox.go
 
 * Congratulations
 
-You've finished the first module of the tour!
+これでツアーの最初のモジュールは終了です！
 
-Now click on [[javascript:highlightAndClick(".logo")][A Tour of Go]] to find out what else
-you can learn about Go, or go directly to the [[javascript:click('.next-page')][next lesson]].
+[[javascript:highlight(".logo")][A Tour of Go]] をクリックして
+他に何を学べるか確認するか、直接 [[javascript:click('.next-page')][次のレッスン]] に進んでください。

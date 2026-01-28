@@ -1,309 +1,272 @@
 Methods and interfaces
-This lesson covers methods and interfaces, the constructs that define objects and their behavior.
+オブジェクトとその振る舞いを定義する構造である、メソッドとインターフェースについて学びます。
 
 The Go Authors
 https://golang.org
 
 * Methods
 
-Go does not have classes.
-However, you can define methods on types.
+Goにはクラス（classes）はありません。
+しかし、型にメソッド（methods）を定義することはできます。
 
-A method is a function with a special _receiver_ argument.
+メソッドは、特別な _レシーバ (receiver)_ 引数を持つ関数です。
 
-The receiver appears in its own argument list between the `func` keyword and
-the method name.
+レシーバは、`func` キーワードとメソッド名の間の自身の引数リストに記述します。
 
-In this example, the `Abs` method has a receiver of type `Vertex` named `v`.
+この例では、`Abs` メソッドは `v` という名前の `Vertex` 型のレシーバを持っています。
 
 .play methods/methods.go
 
 * Methods are functions
 
-Remember: a method is just a function with a receiver argument.
+覚えておいてください：メソッドは単にレシーバ引数を持つ関数です。
 
-Here's `Abs` written as a regular function with no change in functionality.
+`Abs` を通常の関数として書き直したものがこちらです。機能に変更はありません。
 
 .play methods/methods-funcs.go
 
 * Methods continued
 
-You can declare a method on non-struct types, too.
+構造体（struct）以外の型にもメソッドを宣言できます。
 
-In this example we see a numeric type `MyFloat` with an `Abs` method.
+この例では、`Abs` メソッドを持つ数値型 `MyFloat` を見てみます。
 
-You can only declare a method with a receiver whose type is defined in the same
-package as the method.
-You cannot declare a method with a receiver whose type is defined in another
-package (which includes the built-in types such as `int`).
+メソッドを宣言できるのは、レシーバの型がメソッドと同じパッケージ内で定義されている場合のみです。
+他のパッケージで定義されている型（`int` などの組み込み型を含む）をレシーバとするメソッドを宣言することはできません。
 
 .play methods/methods-continued.go
 
 * Pointer receivers
 
-You can declare methods with pointer receivers.
+ポインタレシーバを持つメソッドを宣言できます。
 
-This means the receiver type has the literal syntax `*T` for some type `T`.
-(Also, `T` cannot itself be a pointer such as `*int`.)
+これは、レシーバの型が、ある型 `T` に対して `*T` というリテラル構文を持つことを意味します。（また、`T` 自体が `*int` のようなポインタであってはなりません。）
 
-For example, the `Scale` method here is defined on `*Vertex`.
+例えば、ここでの `Scale` メソッドは `*Vertex` 上に定義されています。
 
-Methods with pointer receivers can modify the value to which the receiver
-points (as `Scale` does here).
-Since methods often need to modify their receiver, pointer receivers are more
-common than value receivers.
+ポインタレシーバを持つメソッドは、レシーバが指す値を変更できます（ここでの `Scale` のように）。
+メソッドはしばしばレシーバを変更する必要があるため、値レシーバよりもポインタレシーバの方が一般的です。
 
-Try removing the `*` from the declaration of the `Scale` function on line 16
-and observe how the program's behavior changes.
+16行目の `Scale` 関数の宣言から `*` を削除して、プログラムの動作がどのように変わるか観察してみてください。
 
-With a value receiver, the `Scale` method operates on a copy of the original
-`Vertex` value.
-(This is the same behavior as for any other function argument.)
-The `Scale` method must have a pointer receiver to change the `Vertex` value
-declared in the `main` function.
+値レシーバの場合、`Scale` メソッドは元の `Vertex` 値のコピーに対して操作を行います。
+（これは他の関数の引数と同じ動作です。）
+`main` 関数で宣言された `Vertex` 値を変更するには、`Scale` メソッドはポインタレシーバを持つ必要があります。
 
 .play methods/methods-pointers.go
 
 * Pointers and functions
 
-Here we see the `Abs` and `Scale` methods rewritten as functions.
+ここで、`Abs` と `Scale` メソッドを関数として書き直したものを見てみましょう。
 
-Again, try removing the `*` from line 16.
-Can you see why the behavior changes?
-What else did you need to change for the example to compile?
+再び、16行目から `*` を削除してみてください。
+なぜ動作が変わるかわかりますか？
+例をコンパイルするために他に何を変更する必要がありましたか？
 
-(If you're not sure, continue to the next page.)
+（よくわからない場合は、次のページへ進んでください。）
 
 .play methods/methods-pointers-explained.go
 
 * Methods and pointer indirection
 
-Comparing the previous two programs, you might notice that
-functions with a pointer argument must take a pointer:
+前の2つのプログラムを比較すると、ポインタ引数を取る関数はポインタを取らなければならないことに気付くかもしれません:
 
 	var v Vertex
-	ScaleFunc(v, 5)  // Compile error!
+	ScaleFunc(v, 5)  // コンパイルエラー！
 	ScaleFunc(&v, 5) // OK
 
-while methods with pointer receivers take either a value or a pointer as the
-receiver when they are called:
+一方、ポインタレシーバを持つメソッドは、呼び出されるときに値またはポインタのいずれかをレシーバとして取ることができます:
 
 	var v Vertex
 	v.Scale(5)  // OK
 	p := &v
 	p.Scale(10) // OK
 
-For the statement `v.Scale(5)`, even though `v` is a value and not a pointer,
-the method with the pointer receiver is called automatically.
-That is, as a convenience, Go interprets the statement `v.Scale(5)` as
-`(&v).Scale(5)` since the `Scale` method has a pointer receiver.
+ステートメント `v.Scale(5)` については、`v` が値でありポインタではないにもかかわらず、ポインタレシーバを持つメソッドが自動的に呼び出されます。
+これは、利便性のために、Goがステートメント `v.Scale(5)` を `(&v).Scale(5)` として解釈するためです（`Scale` メソッドがポインタレシーバを持っているため）。
 
 .play methods/indirection.go
 
 * Methods and pointer indirection (2)
 
-The equivalent thing happens in the reverse direction.
+逆の方向でも同様のことが起こります。
 
-Functions that take a value argument must take a value of that specific type:
+値引数を取る関数は、その特定の型の値を取らなければなりません:
 
 	var v Vertex
 	fmt.Println(AbsFunc(v))  // OK
-	fmt.Println(AbsFunc(&v)) // Compile error!
+	fmt.Println(AbsFunc(&v)) // コンパイルエラー！
 
-while methods with value receivers take either a value or a pointer as the
-receiver when they are called:
+一方、値レシーバを持つメソッドは、呼び出されるときに値またはポインタのいずれかをレシーバとして取ることができます:
 
 	var v Vertex
 	fmt.Println(v.Abs()) // OK
 	p := &v
 	fmt.Println(p.Abs()) // OK
 
-In this case, the method call `p.Abs()` is interpreted as `(*p).Abs()`.
+この場合、メソッド呼び出し `p.Abs()` は `(*p).Abs()` として解釈されます。
 
 .play methods/indirection-values.go
 
 * Choosing a value or pointer receiver
 
-There are two reasons to use a pointer receiver.
+ポインタレシーバを使用する理由は2つあります。
 
-The first is so that the method can modify the value that its receiver points to.
+第一に、メソッドがレシーバが指す値を変更できるようにするためです。
 
-The second is to avoid copying the value on each method call.
-This can be more efficient if the receiver is a large struct, for example.
+第二に、各メソッド呼び出しでの値のコピーを避けるためです。
+これは、例えばレシーバが大きな構造体である場合に、より効率的になる可能性があります。
 
-In this example, both `Scale` and `Abs` are methods with receiver type `*Vertex`,
-even though the `Abs` method needn't modify its receiver.
+この例では、`Scale` と `Abs` の両方がレシーバ型 `*Vertex` のメソッドです。
+`Abs` メソッドはレシーバを変更する必要はありませんが。
 
-In general, all methods on a given type should have either value or pointer
-receivers, but not a mixture of both.
-(We'll see why over the next few pages.)
+一般的に、ある型のすべてのメソッドは、値レシーバかポインタレシーバのどちらかを持つべきであり、両方を混在させるべきではありません。
+（その理由は次の数ページでわかります。）
 
 .play methods/methods-with-pointer-receivers.go
 
 * Interfaces
 
-An _interface_type_ is defined as a set of method signatures.
+インターフェース型 (_interface type_) は、メソッドのシグネチャのセットとして定義されます。
 
-A value of interface type can hold any value that implements those methods.
+インターフェース型の値は、それらのメソッドを実装する任意の値を保持できます。
 
-*Note:* There is an error in the example code on line 22.
-`Vertex` (the value type) doesn't implement `Abser` because
-the `Abs` method is defined only on `*Vertex` (the pointer type).
+*注意:* サンプルコードの22行目にはエラーがあります。
+`Vertex`（値型）は `Abser` を実装していません。なぜなら、`Abs` メソッドは `*Vertex`（ポインタ型）上でのみ定義されているからです。
 
 .play methods/interfaces.go
 
 * Interfaces are implemented implicitly
 
-A type implements an interface by implementing its methods.
-There is no explicit declaration of intent, no "implements" keyword.
+型は、そのメソッドを実装することによってインターフェースを実装します。
+意図の明示的な宣言や、「implements」キーワードはありません。
 
-Implicit interfaces decouple the definition of an interface from its
-implementation, which could then appear in any package without prearrangement.
+暗黙的なインターフェースは、インターフェースの定義をその実装から切り離します。実装は、事前の取り決めなしにどのパッケージにも現れる可能性があります。
 
 .play methods/interfaces-are-satisfied-implicitly.go
 
 * Interface values
 
-Under the hood, interface values can be thought of as a tuple of a value and a
-concrete type:
+内部的には、インターフェース値は値と具体的な型のタプルとして考えることができます:
 
 	(value, type)
 
-An interface value holds a value of a specific underlying concrete type.
+インターフェース値は、特定の基礎となる具体的な型の値を保持します。
 
-Calling a method on an interface value executes the method of the same name on
-its underlying type.
+インターフェース値に対してメソッドを呼び出すと、その基礎となる型の同じ名前のメソッドが実行されます。
 
 .play methods/interface-values.go
 
 * Interface values with nil underlying values
 
-If the concrete value inside the interface itself is nil,
-the method will be called with a nil receiver.
+インターフェース自体の内部にある具体的な値が nil の場合、メソッドは nil レシーバで呼び出されます。
 
-In some languages this would trigger a null pointer exception,
-but in Go it is common to write methods that gracefully handle being called
-with a nil receiver (as with the method `M` in this example.)
+一部の言語ではこれはヌルポインタ例外を引き起こしますが、Goでは nil レシーバで呼び出されても適切に処理するメソッドを書くのが一般的です（この例のメソッド `M` のように）。
 
-Note that an interface value that holds a nil concrete value is itself non-nil.
+nil の具体的な値を保持するインターフェース値自体は non-nil であることに注意してください。
 
 .play methods/interface-values-with-nil.go
 
 * Nil interface values
 
-A nil interface value holds neither value nor concrete type.
+nil インターフェース値は、値も具体的な型も保持しません。
 
-Calling a method on a nil interface is a run-time error because there is no
-type inside the interface tuple to indicate which _concrete_ method to call.
+nil インターフェースでメソッドを呼び出すと、呼び出す _具体的な (concrete)_ メソッドを示す型がインターフェースタプル内に存在しないため、ランタイムエラーになります。
 
 .play methods/nil-interface-values.go
 
 * The empty interface
 
-The interface type that specifies zero methods is known as the _empty_interface_:
+ゼロ個のメソッドを指定するインターフェース型は、_空のインターフェース (empty interface)_ として知られています:
 
 	interface{}
 
-An empty interface may hold values of any type.
-(Every type implements at least zero methods.)
+空のインターフェースは、任意の型の値を保持できます。
+（すべての型は、少なくともゼロ個のメソッドを実装しています。）
 
-Empty interfaces are used by code that handles values of unknown type.
-For example, `fmt.Print` takes any number of arguments of type `interface{}`.
+空のインターフェースは、未知の型の値を扱うコードで使用されます。
+例えば、`fmt.Print` は `interface{}` 型の引数を任意の数だけ取ります。
 
 .play methods/empty-interface.go
 
 * Type assertions
 
-A _type_assertion_ provides access to an interface value's underlying concrete value.
+_型アサーション (type assertion)_ は、インターフェース値の基礎となる具体的な値へのアクセスを提供します。
 
 	t := i.(T)
 
-This statement asserts that the interface value `i` holds the concrete type `T`
-and assigns the underlying `T` value to the variable `t`.
+このステートメントは、インターフェース値 `i` が具体的な型 `T` を保持していることをアサート（主張）し、基礎となる `T` の値を変数 `t` に代入します。
 
-If `i` does not hold a `T`, the statement will trigger a panic.
+もし `i` が `T` を保持していない場合、このステートメントは panic を引き起こします。
 
-To _test_ whether an interface value holds a specific type,
-a type assertion can return two values: the underlying value
-and a boolean value that reports whether the assertion succeeded.
+インターフェース値が特定の型を保持しているかどうかを _テスト_ するために、型アサーションは2つの値を返すことができます：基礎となる値と、アサーションが成功したかどうかを報告するブール値です。
 
 	t, ok := i.(T)
 
-If `i` holds a `T`, then `t` will be the underlying value and `ok` will be true.
+もし `i` が `T` を保持していれば、`t` は基礎となる値になり、`ok` は true になります。
 
-If not, `ok` will be false and `t` will be the zero value of type `T`,
-and no panic occurs.
+そうでなければ、`ok` は false になり、`t` は型 `T` のゼロ値になり、panic は発生しません。
 
-Note the similarity between this syntax and that of reading from a map.
+この構文とマップからの読み取りの構文との類似性に注目してください。
 
 .play methods/type-assertions.go
 
 * Type switches
 
-A _type_switch_ is a construct that permits several type assertions in series.
+_型スイッチ (type switch)_ は、複数の型アサーションを直列に行うことを可能にする構造です。
 
-A type switch is like a regular switch statement, but the cases in a type
-switch specify types (not values), and those values are compared against
-the type of the value held by the given interface value.
+型スイッチは通常の switch ステートメントに似ていますが、型スイッチのケースは（値ではなく）型を指定し、それらの値は指定されたインターフェース値が保持する値の型と比較されます。
 
 	switch v := i.(type) {
 	case T:
-		// here v has type T
+		// ここでは v は型 T を持ちます
 	case S:
-		// here v has type S
+		// ここでは v は型 S を持ちます
 	default:
-		// no match; here v has the same type as i
+		// 一致なし; ここでは v は i と同じ型を持ちます
 	}
 
-The declaration in a type switch has the same syntax as a type assertion `i.(T)`,
-but the specific type `T` is replaced with the keyword `type`.
+型スイッチ内の宣言は、型アサーション `i.(T)` と同じ構文を持ちますが、特定の型 `T` がキーワード `type` に置き換えられています。
 
-This switch statement tests whether the interface value `i`
-holds a value of type `T` or `S`.
-In each of the `T` and `S` cases, the variable `v` will be of type
-`T` or `S` respectively and hold the value held by `i`.
-In the default case (where there is no match), the variable `v` is
-of the same interface type and value as `i`.
+この switch ステートメントは、インターフェース値 `i` が型 `T` または `S` の値を保持しているかどうかをテストします。
+`T` および `S` の各ケースでは、変数 `v` はそれぞれ型 `T` または `S` になり、`i` によって保持される値を保持します。
+default ケース（一致がない場合）では、変数 `v` は `i` と同じインターフェース型と値を持ちます。
 
 .play methods/type-switches.go
 
 * Stringers
 
-One of the most ubiquitous interfaces is [[/pkg/fmt/#Stringer][`Stringer`]] defined by the [[/pkg/fmt/][`fmt`]] package.
+最も遍在するインターフェースの1つは、[[/pkg/fmt/][`fmt`]] パッケージによって定義される [[/pkg/fmt/#Stringer][`Stringer`]] です。
 
 	type Stringer interface {
 		String() string
 	}
 
-A `Stringer` is a type that can describe itself as a string. The `fmt` package
-(and many others) look for this interface to print values.
+`Stringer` は、自分自身を文字列として記述できる型です。`fmt` パッケージ（その他多くのパッケージ）は、値を表示するためにこのインターフェースを探します。
 
 .play methods/stringer.go
 
 * Exercise: Stringers
 
-Make the `IPAddr` type implement `fmt.Stringer` to print the address as
-a dotted quad.
+`IPAddr` 型に `fmt.Stringer` を実装して、アドレスをドットで区切られた4つの数値として出力するようにしてください。
 
-For instance, `IPAddr{1,`2,`3,`4}` should print as `"1.2.3.4"`.
+例えば、`IPAddr{1, 2, 3, 4}` は `"1.2.3.4"` として出力されるべきです。
 
 .play methods/exercise-stringer.go
 
 * Errors
 
-Go programs express error state with `error` values.
+Goプログラムは、`error` 値でエラー状態を表現します。
 
-The `error` type is a built-in interface similar to `fmt.Stringer`:
+`error` 型は `fmt.Stringer` に似た組み込みインターフェースです:
 
 	type error interface {
 		Error() string
 	}
 
-(As with `fmt.Stringer`, the `fmt` package looks for the `error` interface when
-printing values.)
+（`fmt.Stringer` と同様に、`fmt` パッケージは値を表示する際に `error` インターフェースを探します。）
 
-Functions often return an `error` value, and calling code should handle errors
-by testing whether the error equals `nil`.
+関数はしばしば `error` 値を返し、呼び出し元のコードはエラーが `nil` と等しいかどうかをテストすることによってエラーを処理すべきです。
 
 	i, err := strconv.Atoi("42")
 	if err != nil {
@@ -312,76 +275,70 @@ by testing whether the error equals `nil`.
 	}
 	fmt.Println("Converted integer:", i)
 
-A nil `error` denotes success; a non-nil `error` denotes failure.
+nil の `error` は成功を示し、non-nil の `error` は失敗を示します。
 
 .play methods/errors.go
 
 * Exercise: Errors
 
-Copy your `Sqrt` function from the [[/tour/flowcontrol/8][earlier exercise]] and modify it to return an `error` value.
+[[/tour/flowcontrol/8][以前のエクササイズ]] から `Sqrt` 関数をコピーし、`error` 値を返すように変更してください。
 
-`Sqrt` should return a non-nil error value when given a negative number, as it doesn't support complex numbers.
+`Sqrt` は、複素数をサポートしていないため、負の数が与えられたときに non-nil のエラー値を返すべきです。
 
-Create a new type
+新しい型
 
 	type ErrNegativeSqrt float64
 
-and make it an `error` by giving it a
+を作成し、
 
 	func (e ErrNegativeSqrt) Error() string
 
-method such that `ErrNegativeSqrt(-2).Error()` returns `"cannot`Sqrt`negative`number:`-2"`.
+メソッドを与えることでそれを `error` にしてください。`ErrNegativeSqrt(-2).Error()` が `"cannot Sqrt negative number: -2"` を返すようにします。
 
-*Note:* A call to `fmt.Sprint(e)` inside the `Error` method will send the program into an infinite loop. You can avoid this by converting `e` first: `fmt.Sprint(float64(e))`. Why?
+*注意:* `Error` メソッド内で `fmt.Sprint(e)` を呼び出すと、プログラムが無限ループに陥ります。これを避けるには、最初に `e` を変換します: `fmt.Sprint(float64(e))`。なぜでしょうか？
 
-Change your `Sqrt` function to return an `ErrNegativeSqrt` value when given a negative number.
+負の数が与えられたときに `ErrNegativeSqrt` 値を返すように `Sqrt` 関数を変更してください。
 
 .play methods/exercise-errors.go
 
 * Readers
 
-The `io` package specifies the `io.Reader` interface,
-which represents the read end of a stream of data.
+`io` パッケージは、データのストリームの読み取り端を表す `io.Reader` インターフェースを指定しています。
 
-The Go standard library contains [[https://cs.opensource.google/search?q=Read%5C(%5Cw%2B%5Cs%5C%5B%5C%5Dbyte%5C)&ss=go%2Fgo][many implementations]] of this interface, including files, network connections, compressors, ciphers, and others.
+Goの標準ライブラリには、ファイル、ネットワーク接続、圧縮、暗号化など、このインターフェースの [[https://cs.opensource.google/search?q=Read%5C(%5Cw%2B%5Cs%5C%5B%5C%5Dbyte%5C)&ss=go%2Fgo][多くの実装]] が含まれています。
 
-The `io.Reader` interface has a `Read` method:
+`io.Reader` インターフェースには `Read` メソッドがあります:
 
 	func (T) Read(b []byte) (n int, err error)
 
-`Read` populates the given byte slice with data and returns the number of bytes
-populated and an error value. It returns an `io.EOF` error when the stream
-ends.
+`Read` は、指定されたバイトスライスにデータを入力し、入力されたバイト数とエラー値を返します。ストリームが終了すると、`io.EOF` エラーを返します。
 
-The example code creates a
-[[/pkg/strings/#Reader][`strings.Reader`]]
-and consumes its output 8 bytes at a time.
+サンプルコードは、[[/pkg/strings/#Reader][`strings.Reader`]] を作成し、その出力を一度に8バイトずつ消費します。
 
 .play methods/reader.go
 
 * Exercise: Readers
 
-Implement a `Reader` type that emits an infinite stream of the ASCII character
-`'A'`.
+ASCII文字 `'A'` の無限ストリームを出力する `Reader` 型を実装してください。
 
 .play methods/exercise-reader.go
 
 * Exercise: rot13Reader
 
-A common pattern is an [[/pkg/io/#Reader][io.Reader]] that wraps another `io.Reader`, modifying the stream in some way.
+一般的なパターンは、別の `io.Reader` をラップし、何らかの方法でストリームを変更する [[/pkg/io/#Reader][io.Reader]] です。
 
-For example, the [[/pkg/compress/gzip/#NewReader][gzip.NewReader]] function takes an `io.Reader` (a stream of compressed data) and returns a `*gzip.Reader` that also implements `io.Reader` (a stream of the decompressed data).
+例えば、[[/pkg/compress/gzip/#NewReader][gzip.NewReader]] 関数は、`io.Reader`（圧縮データとストリーム）を取り、`io.Reader`（解凍されたデータのストリーム）も実装する `*gzip.Reader` を返します。
 
-Implement a `rot13Reader` that implements `io.Reader` and reads from an `io.Reader`, modifying the stream by applying the [[https://en.wikipedia.org/wiki/ROT13][rot13]] substitution cipher to all alphabetical characters.
+`io.Reader` を実装し、`io.Reader` から読み取り、すべてのアルファベット文字に [[https://ja.wikipedia.org/wiki/ROT13][ROT13]] 置換暗号を適用してストリームを変更する `rot13Reader` を実装してください。
 
-The `rot13Reader` type is provided for you.
-Make it an `io.Reader` by implementing its `Read` method.
+`rot13Reader` 型は提供されています。
+`Read` メソッドを実装することで、それを `io.Reader` にしてください。
 
 .play methods/exercise-rot-reader.go
 
 * Images
 
-[[/pkg/image/#Image][Package image]] defines the `Image` interface:
+[[/pkg/image/#Image][image パッケージ]] は `Image` インターフェースを定義しています:
 
 	package image
 
@@ -391,32 +348,30 @@ Make it an `io.Reader` by implementing its `Read` method.
 		At(x, y int) color.Color
 	}
 
-*Note*: the `Rectangle` return value of the `Bounds` method is actually an
-[[/pkg/image/#Rectangle][`image.Rectangle`]], as the
-declaration is inside package `image`.
+*注意*: `Bounds` メソッドの `Rectangle` 戻り値は、実際には [[/pkg/image/#Rectangle][`image.Rectangle`]] です。宣言が `image` パッケージ内にあるためです。
 
-(See [[/pkg/image/#Image][the documentation]] for all the details.)
+（詳細については [[/pkg/image/#Image][ドキュメント]] を参照してください。）
 
-The `color.Color` and `color.Model` types are also interfaces, but we'll ignore that by using the predefined implementations `color.RGBA` and `color.RGBAModel`. These interfaces and types are specified by the [[/pkg/image/color/][image/color package]].
+`color.Color` と `color.Model` 型もインターフェースですが、定義済みの実装である `color.RGBA` と `color.RGBAModel` を使用することでこれを無視します。これらのインターフェースと型は [[/pkg/image/color/][image/color パッケージ]] で指定されています。
 
 .play methods/images.go
 
 * Exercise: Images
 
-Remember the [[/tour/moretypes/18][picture generator]] you wrote earlier? Let's write another one, but this time it will return an implementation of `image.Image` instead of a slice of data.
+以前に書いた [[/tour/moretypes/18][画像ジェネレータ]] を覚えていますか？ もう一度書きましょう。ただし今回は、データのスライスの代わりに `image.Image` の実装を返すようにします。
 
-Define your own `Image` type, implement [[/pkg/image/#Image][the necessary methods]], and call `pic.ShowImage`.
+独自の `Image` 型を定義し、[[/pkg/image/#Image][必要なメソッド]] を実装し、`pic.ShowImage` を呼び出してください。
 
-`Bounds` should return a `image.Rectangle`, like `image.Rect(0,`0,`w,`h)`.
+`Bounds` は `image.Rect(0, 0, w, h)` のように `image.Rectangle` を返すべきです。
 
-`ColorModel` should return `color.RGBAModel`.
+`ColorModel` は `color.RGBAModel` を返すべきです。
 
-`At` should return a color; the value `v` in the last picture generator corresponds to `color.RGBA{v,`v,`255,`255}` in this one.
+`At` は色を返すべきです。最後の画像ジェネレータの値 `v` は、今回の `color.RGBA{v, v, 255, 255}` に対応します。
 
 .play methods/exercise-images.go
 
 * Congratulations!
 
-You finished this lesson!
+このレッスンは終了です！
 
-You can go back to the list of [[/tour/list][modules]] to find what to learn next, or continue with the [[javascript:click('.next-page')][next lesson]].
+[[/tour/list][モジュール]] のリストに戻って次に学ぶことを探すか、[[javascript:click('.next-page')][次のレッスン]] に進んでください。

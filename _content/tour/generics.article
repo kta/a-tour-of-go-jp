@@ -1,42 +1,34 @@
 Generics
-Go supports generic programming using type parameters. This lesson shows some examples for employing generics in your code.
+Goは型パラメータを使用したジェネリックプログラミングをサポートしています。このレッスンでは、コードでジェネリクスを使用するいくつかの例を示します。
 
 The Go Authors
 https://golang.org
 
 * Type parameters
 
-Go functions can be written to work on multiple types using type parameters. The
-type parameters of a function appear between brackets, before the function's
-arguments.
+Goの関数は、型パラメータを使用して複数の型で動作するように書くことができます。
+関数の型パラメータは、関数の引数の前に、大括弧の間に現れます。
 
   func Index[T comparable](s []T, x T) int
 
-This declaration means that `s` is a slice of any type `T` that fulfills the
-built-in constraint `comparable`. `x` is also a value of the same type.
+この宣言は、`s` が組み込み制約 `comparable` を満たす任意の型 `T` のスライスであることを意味します。`x` も同じ型の値です。
 
-`comparable` is a useful constraint that makes it possible to use the `==` and
-`!=` operators on values of the type. In this example, we use it to compare a
-value to all slice elements until a match is found. This `Index` function works
-for any type that supports comparison.
+`comparable` は、その型の値に対して `==` および `!=` 演算子を使用できるようにする便利な制約です。この例では、一致が見つかるまで値をすべてのスライス要素と比較するために使用しています。この `Index` 関数は、比較をサポートするあらゆる型に対して機能します。
 
 .play generics/index.go
 
 * Generic types
 
-In addition to generic functions, Go also supports generic types. A type can
-be parameterized with a type parameter, which could be useful for implementing
-generic data structures.
+ジェネリック関数に加えて、Goはジェネリック型もサポートしています。型は型パラメータでパラメータ化でき、これはジェネリックデータ構造を実装するのに役立ちます。
 
-This example demonstrates a simple type declaration for a singly-linked list
-holding any type of value.
+この例では、任意の型の値を保持する単方向連結リストの単純な型宣言を示しています。
 
-As an exercise, add some functionality to this list implementation.
+演習として、このリストの実装にいくつかの機能を追加してみてください。
 
 .play generics/list.go
 
 * Congratulations!
 
-You finished this lesson!
+このレッスンは終了です！
 
-You can go back to the list of [[/tour/list][modules]] to find what to learn next, or continue with the [[javascript:click('.next-page')][next lesson]].
+[[/tour/list][モジュール]] のリストに戻って次に学ぶことを探すか、[[javascript:click('.next-page')][次のレッスン]] に進んでください。
